@@ -15,6 +15,6 @@ setuptools.setup(
         "aiohttp==3.8.6",
         "click==8.1.7",
         "links-from-link-header==0.1.0",
-        "matrix-nio[e2e]==0.22.2",
+        "matrix-nio[e2e]==0.22.1",
     ],
 )

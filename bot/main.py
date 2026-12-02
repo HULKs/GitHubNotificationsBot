@@ -15,6 +15,10 @@ class Bot:
     def __init__(self, arguments: dict, app: aiohttp.web.Application):
         self.logger = logging.getLogger('Bot')
         self.arguments = arguments
+        self.ignored_repositories = {
+            repo.strip().lower()
+            for repo in arguments['github_ignored_repositories'].split(',') if repo.strip()
+        }
         self.app = app
         self.app.add_routes([
             aiohttp.web.post(
@@ -75,6 +79,8 @@ class Bot:
         await self.authenticate(request)
         event = request.headers['X-Github-Event']
         payload = await request.json()
+        if payload.get('repository', {}).get('full_name', '').lower() in self.ignored_repositories:
+            return aiohttp.web.Response()
         if event == 'ping':
             return await self.handle_ping(payload)
         elif event == 'push':
@@ -270,6 +276,7 @@ async def async_main(arguments):
 @click.option('--github-access-token', required=True, envvar='GITHUB_ACCESS_TOKEN')
 @click.option('--github-organization', required=True, envvar='GITHUB_ORGANIZATION')
 @click.option('--github-forkable-repositories', required=True, envvar='GITHUB_FORKABLE_REPOSITORIES')
+@click.option('--github-ignored-repositories', default='', envvar='GITHUB_IGNORED_REPOSITORIES')
 @click.option('--github-webhook-url', required=True, envvar='GITHUB_WEBHOOK_URL')
 @click.option('--telegram-bot-token', required=True, envvar='TELEGRAM_BOT_TOKEN')
 @click.option('--telegram-chat-id-discussions', required=True, envvar='TELEGRAM_CHAT_ID_DISCUSSIONS')
